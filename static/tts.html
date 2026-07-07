@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>眼镜 TTS 真机测试</title>
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+      .tts-shell { max-width: 1280px; margin: 0 auto; }
+      .tts-hero { margin-bottom: 18px; }
+      .tts-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); gap: 18px; }
+      .voice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .voice-button { text-align: left; padding: 12px; min-height: 74px; }
+      .voice-button strong { display: block; color: var(--text); margin-bottom: 4px; }
+      .voice-button span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+      .scenario-list { display: grid; gap: 10px; }
+      .scenario-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--panel); }
+      .scenario-item b { color: var(--yellow); }
+      .result-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+      .result-row span:last-child { overflow-wrap: anywhere; }
+      .small-note { font-size: 13px; line-height: 1.6; }
+      @media (max-width: 900px) {
+        .tts-grid, .voice-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="tts-shell">
+      <section class="card tts-hero">
+        <p class="eyebrow">Glasses TTS Hardware Test</p>
+        <h1>眼镜语音真机测试</h1>
+        <p class="hint">
+          这个页面只做眼镜 TTS 和厨房细节 demo 预演。点击按钮后必须调用真实眼镜端
+          <code>ai_audio</code> / <code>audio_play_example</code>；如果没有真机命令，会明确显示失败，不会假装成功。
+        </p>
+      </section>
+
+      <section class="tts-grid">
+        <div class="main-column">
+          <section class="card">
+            <h2>开机与系统语音</h2>
+            <div class="voice-grid">
+              <button class="voice-button" id="bootSequence">
+                <strong>开机语音流程</strong>
+                <span>学校名 + 网络正常 + 厨房智能体连接</span>
+              </button>
+              <button class="voice-button" data-tts-key="network.ok">
+                <strong>网络连接正常</strong>
+                <span>网络连接正常，正在连接厨房智能体服务。</span>
+              </button>
+              <button class="voice-button" data-tts-key="agent.ready">
+                <strong>厨房智能体已连接</strong>
+                <span>可以开始做菜演示。</span>
+              </button>
+              <button class="voice-button" data-tts-key="demo.start">
+                <strong>开始做菜演示</strong>
+                <span>提醒用户把锅具保持在视野中央。</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>厨房细节 Demo</h2>
+            <div class="voice-grid">
+              <button class="voice-button" data-tts-key="kitchen.scan">
+                <strong>扫描厨房</strong>
+                <span>记住盐、生抽、锅铲和盘子的位置。</span>
+              </button>
+              <button class="voice-button" data-guidance='{"required_object":"salt","current_objects":["pan","spatula","tomato"]}'>
+                <strong>盐在左边</strong>
+                <span>盐不在当前画面里，请往左手边调料区看。</span>
+              </button>
+              <button class="voice-button" data-guidance='{"required_object":"salt","current_objects":["salt","soy_sauce"]}'>
+                <strong>已找到盐</strong>
+                <span>已找到盐，现在加入约半勺。</span>
+              </button>
+              <button class="voice-button" data-tts-key="safety.burn_risk">
+                <strong>可能糊锅</strong>
+                <span>安全提醒，强制打断当前播报。</span>
+              </button>
+              <button class="voice-button" data-tts-key="step.uncertain">
+                <strong>步骤不确定</strong>
+                <span>提醒用户把锅看清楚一点。</span>
+              </button>
+              <button class="voice-button" data-tts-key="demo.done">
+                <strong>Demo 完成</strong>
+                <span>本次厨房助手演示完成。</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>后续可合入主控制台的细节功能</h2>
+            <div class="scenario-list">
+              <div class="scenario-item"><b>厨房地图</b>：做饭前扫一圈，记录盐、生抽、锅铲、盘子的位置。</div>
+              <div class="scenario-item"><b>视野外引导</b>：当前步骤需要盐但画面里没有，眼镜播报“盐在左边”。</div>
+              <div class="scenario-item"><b>安全提醒</b>：可能糊锅、热油、刀具风险时，用 TTS 强制打断普通提示。</div>
+              <div class="scenario-item"><b>人工确认</b>：AI 不确定时，不自动跳步，要求用户按确认键或重新看锅。</div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card">
+            <h2>最近一次 TTS 结果</h2>
+            <div id="lastResult" class="meta">
+              <dt>状态</dt><dd>尚未测试</dd>
+            </div>
+            <p class="warning small-note">
+              只有 <code>sent_to_glasses=true</code> 才能说明声音真的发给眼镜。电脑浏览器本地播放不算。
+            </p>
+          </section>
+
+          <section class="card">
+            <h2>事件记录</h2>
+            <pre id="ttsLog" class="logs">尚未调用。</pre>
+          </section>
+
+          <section class="card">
+            <h2>队友真机设置</h2>
+            <p class="small-note">
+              如果默认路径找不到 <code>audio_play_example</code>，在启动控制台前设置：
+            </p>
+            <pre class="summary">export GLASSES_TTS_COMMAND=/path/to/audio_play_example
+python server.py --host 0.0.0.0 --port 8790</pre>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/tts.js"></script>
+  </body>
+</html>

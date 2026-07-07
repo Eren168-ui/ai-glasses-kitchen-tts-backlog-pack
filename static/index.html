@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 眼镜厨房助手 Web 控制台 V0</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AI Glasses Kitchen Console V0</p>
+        <h1>厨房助手 Web 控制台</h1>
+        <p class="hint">未来真实眼镜 agentd 不能连接 127.0.0.1，必须连接 <code>ws://&lt;Windows_IP&gt;:8790/agent</code>。</p>
+      </div>
+      <div class="status-grid">
+        <span>Backend <b id="backend">--</b></span>
+        <span>Agent <b id="agent">--</b></span>
+        <span>Mode <b id="mode">--</b></span>
+        <span>Host <b id="host">--</b></span>
+        <span>Port <b id="port">--</b></span>
+        <span>Run <b id="runId">--</b></span>
+        <span>Step <b id="currentStep">--</b></span>
+        <span>Final <b id="finalStatus">--</b></span>
+      </div>
+    </header>
+
+    <main>
+      <section id="offlineBanner" class="danger-banner">当前不是真机演示，不能判定 MANUAL_DEMO_OK。</section>
+
+      <section class="card mode-card">
+        <h2>模式切换</h2>
+        <div class="button-row">
+          <button data-mode="software_check_only">software_check_only</button>
+          <button data-mode="replay">replay</button>
+          <button data-mode="real_agent_pending">real_agent_pending</button>
+        </div>
+        <p id="modeHelp" class="muted">software_check_only：纯软件流程检查。</p>
+      </section>
+
+      <section class="layout">
+        <div class="main-column">
+          <section class="card">
+            <h2>Demo 控制</h2>
+            <div class="control-grid">
+              <button id="startDemo">开始厨房 Demo</button>
+              <button id="loadImage">加载样例图片</button>
+              <button id="reloadImage">重新载入图片</button>
+              <button id="manualConfirm">人工确认：番茄 + 鸡蛋</button>
+              <button data-send-step="1">发送 Step 1</button>
+              <button data-button-step="1">模拟 BUTTON_OK 1</button>
+              <button data-send-step="2">发送 Step 2</button>
+              <button data-button-step="2">模拟 BUTTON_OK 2</button>
+              <button data-send-step="3">发送 Step 3</button>
+              <button data-button-step="3">模拟 BUTTON_OK 3</button>
+              <button id="demoDone">结束 DEMO_DONE</button>
+              <button id="saveSummary">保存 summary</button>
+              <button id="resetRun" class="secondary">重置当前 run</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>三步厨房流程</h2>
+            <div id="steps" class="steps"></div>
+          </section>
+
+          <section class="card">
+            <h2>事件时间线</h2>
+            <div id="events" class="timeline"></div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card">
+            <h2>图片区</h2>
+            <div id="imageBox" class="image-box">暂无图片</div>
+            <dl class="meta">
+              <dt>图片来源</dt><dd id="imageSource">--</dd>
+              <dt>图片路径</dt><dd id="imagePath">--</dd>
+              <dt>图片大小</dt><dd id="imageSize">--</dd>
+              <dt>图片时间</dt><dd id="imageMtime">--</dd>
+              <dt>来自眼镜真实拍摄</dt><dd id="realCapture">否</dd>
+              <dt>WebSocket binary 回传</dt><dd id="wsBinary">否</dd>
+            </dl>
+          </section>
+
+          <section class="card">
+            <h2>识别区</h2>
+            <p class="warning">当前为人工确认，不是自动视觉识别。</p>
+            <pre id="visionJson">{}</pre>
+            <p class="muted">自动识别预留：<code>auto_model_not_configured</code></p>
+          </section>
+
+          <section class="card">
+            <h2>人工验收</h2>
+            <label><input type="checkbox" id="hudSeen" /> 我戴着眼镜看到了 HUD</label>
+            <label><input type="checkbox" id="ttsHeard" /> 我戴着眼镜听到了 TTS</label>
+            <label><input type="checkbox" id="physicalButton" /> 我按实体键后流程进入下一步</label>
+            <label><input type="checkbox" id="realImage" /> 图片来自眼镜真实拍摄</label>
+            <label><input type="checkbox" id="wsImage" /> 图片通过 WebSocket 回传，不是 adb pull</label>
+            <label><input type="checkbox" id="noAdb" /> demo 主流程没有每步 adb shell</label>
+            <label><input type="checkbox" id="doneReceived" /> 收到 DEMO_DONE</label>
+            <p class="warning">当前没有眼镜，summary 固定写 <code>final_conclusion=MANUAL_DEMO_NOT_TESTED_HARDWARE_OFFLINE</code>。</p>
+          </section>
+
+          <section class="card">
+            <h2>证据包</h2>
+            <p id="runDir" class="path">--</p>
+            <ul id="runFiles" class="file-list"></ul>
+            <h3>summary 预览</h3>
+            <pre id="summaryPreview" class="summary">尚未保存。</pre>
+          </section>
+
+          <section class="card">
+            <h2>日志区</h2>
+            <button id="refreshLogs" class="secondary">刷新</button>
+            <pre id="logs" class="logs"></pre>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
